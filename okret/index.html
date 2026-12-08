@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Rhizon Trinity · Risan · 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#0d1014;color:#f4efe6;font:14px/1.4 Inter,system-ui,sans-serif}
+#stage{position:fixed;inset:0;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none}
+#stage.drag{cursor:grabbing}
+video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.brand{position:fixed;left:18px;top:calc(14px + env(safe-area-inset-top));font-family:"Cormorant Garamond",serif;font-size:28px;color:#e4c88a;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(20,22,26,.7);backdrop-filter:blur(8px);font-size:13px;transition:opacity .6s}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0d1014;transition:opacity .6s}
+#load.gone,.hint.gone{opacity:0;pointer-events:none}
+.bar{width:220px;height:3px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:#c9a45c;transition:width .2s}
+</style>
+</head>
+<body>
+<div id="stage"><video id="v" muted playsinline preload="auto"></video></div>
+<div class="brand">Rhizon Trinity</div>
+<div class="hint" id="hint">Prevucite levo i desno da okrenete prikaz</div>
+<div id="load"><div style="text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:40px;color:#e4c88a">Rhizon Trinity</div><div class="bar"><i id="pb"></i></div></div></div>
+<script>
+{
+  const SRC = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3Hd46QfOJIwQxFVuXj7SHkvQNwm/c45a0b6e-ceb5-4fae-88f3-d4ec2c98ddf4.mp4';
+  const v = document.getElementById('v'), st = document.getElementById('stage');
+  // the whole video is downloaded first, so seeking frame by frame is instant
+  fetch(SRC).then(async r => {
+    const total = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length;
+      if (total) document.getElementById('pb').style.width = (got / total * 100) + '%'; }
+    v.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+  }).catch(() => { v.src = SRC; });
+  let dur = 0, pos = 0, target = 0, down = null, vel = 0, last = 0;
+  v.addEventListener('loadedmetadata', () => { dur = v.duration; v.currentTime = 0; document.getElementById('load').classList.add('gone'); });
+  const wrap = t => ((t % dur) + dur) % dur;
+  st.addEventListener('pointerdown', e => { down = e.clientX; last = e.clientX; vel = 0; st.classList.add('drag'); st.setPointerCapture(e.pointerId); document.getElementById('hint').classList.add('gone'); });
+  st.addEventListener('pointermove', e => { if (down === null || !dur) return; const dx = e.clientX - last; last = e.clientX; vel = dx; target -= dx / innerWidth * dur * 0.9; });
+  const up = () => { down = null; st.classList.remove('drag'); };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  addEventListener('keydown', e => { if (!dur) return; if (e.key === 'ArrowLeft') target += dur / 36; if (e.key === 'ArrowRight') target -= dur / 36; });
+  let seeking = false; v.addEventListener('seeked', () => seeking = false);
+  (function tick() {
+    if (dur) {
+      if (down === null && Math.abs(vel) > 0.2) { target -= vel / innerWidth * dur * 0.9; vel *= 0.92; }
+      pos += (target - pos) * 0.25;
+      const t = wrap(pos);
+      if (!seeking && Math.abs(v.currentTime - t) > 0.001) { seeking = true; v.currentTime = Math.min(t, dur - 0.001); }
+    }
+    requestAnimationFrame(tick);
+  })();
+}
+</script>
+</body>
+</html>
