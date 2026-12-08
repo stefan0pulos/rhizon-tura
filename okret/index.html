@@ -57,7 +57,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
   function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; dirty = true; }
 
   // stanje: f = ugao (u kadrovima), e = visina (0..R-1)
-  let f = 0, tf = 0, e = 1, te = 1, down = null, last = null, vel = 0, dirty = true, auto = true;
+  let pe0 = 1, f = 0, tf = 0, e = 1, te = 1, down = null, last = null, vel = 0, dirty = true, auto = true;
   addEventListener('resize', size); size();
   function draw(img, a) {
     if (!img) return false;
@@ -73,9 +73,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
   }
   function render() {
     const fi = ((Math.round(f) % N) + N) % N;
-    const r0 = Math.floor(e), r1 = Math.min(R - 1, r0 + 1), t = e - r0;
-    const a = frame(r0, fi), b = t > 0.02 ? frame(r1, fi) : null;
-    if (a) { draw(a, 1); if (b) draw(b, t); }
+    const rr = Math.max(0, Math.min(R - 1, Math.round(e)));
+    const a = frame(rr, fi) || frame(Math.max(0, Math.min(R - 1, Math.round(pe0))), fi);
+    if (a) { draw(a, 1); pe0 = rr; }
     // unapred pripremi susedne kadrove
     for (let d = -6; d <= 6; d++) { const g = ((fi + d) % N + N) % N; frame(Math.round(e), g); }
   }
@@ -85,13 +85,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
     vel = dx; tf -= dx / innerWidth * N * 0.75;
     te = Math.max(0, Math.min(R - 1, te + dy / innerHeight * (R - 1) * 1.6));
   });
-  const up = () => { down = null; st.classList.remove('drag'); };
+  const up = () => { down = null; st.classList.remove('drag'); te = Math.round(te); };
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
-  st.addEventListener('wheel', ev => { ev.preventDefault(); auto = false; te = Math.max(0, Math.min(R - 1, te + ev.deltaY * 0.002)); }, { passive: false });
+  st.addEventListener('wheel', ev => { ev.preventDefault(); auto = false; te = Math.max(0, Math.min(R - 1, te + ev.deltaY * 0.002)); clearTimeout(wt); wt = setTimeout(() => te = Math.round(te), 180); }, { passive: false });
+  let wt = 0;
   addEventListener('keydown', ev => {
     auto = false;
     if (ev.key === 'ArrowLeft') tf += 2; if (ev.key === 'ArrowRight') tf -= 2;
-    if (ev.key === 'ArrowUp') te = Math.min(R - 1, te + 0.5); if (ev.key === 'ArrowDown') te = Math.max(0, te - 0.5);
+    if (ev.key === 'ArrowUp') te = Math.min(R - 1, Math.round(te) + 1); if (ev.key === 'ArrowDown') te = Math.max(0, Math.round(te) - 1);
   });
   (function tick() {
     if (lo) {
@@ -99,7 +100,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
       if (!down && Math.abs(vel) > 0.2) { tf -= vel / innerWidth * N * 0.75; vel *= 0.93; }
       const pf = f, pe = e;
       f += (tf - f) * 0.22; e += (te - e) * 0.15;
-      if (dirty || Math.round(pf) !== Math.round(f) || Math.abs(pe - e) > 0.002) { dirty = false; render(); }
+      if (dirty || Math.round(pf) !== Math.round(f) || Math.round(pe) !== Math.round(e)) { dirty = false; render(); }
     }
     requestAnimationFrame(tick);
   })();
