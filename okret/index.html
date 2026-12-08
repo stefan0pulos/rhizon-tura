@@ -55,10 +55,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
   }
   const key = (r, f) => r * N + f;
   function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; dirty = true; }
-  addEventListener('resize', size); size();
 
   // stanje: f = ugao (u kadrovima), e = visina (0..R-1)
   let f = 0, tf = 0, e = 1, te = 1, down = null, last = null, vel = 0, dirty = true, auto = true;
+  addEventListener('resize', size); size();
   function draw(img, a) {
     if (!img) return false;
     const s = Math.max(cv.width / img.width, cv.height / img.height), w = img.width * s, h = img.height * s;
