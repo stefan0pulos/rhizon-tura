@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Rhizon Trinity · 3D model</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#0d1014;color:#f4efe6;font:14px/1.4 Inter,system-ui,sans-serif}
+#stage{position:fixed;inset:0;touch-action:none}
+canvas{display:block}
+.brand{position:fixed;left:18px;top:calc(14px + env(safe-area-inset-top));font-family:"Cormorant Garamond",serif;font-size:28px;color:#e4c88a;text-shadow:0 1px 12px rgba(0,0,0,.5);pointer-events:none}
+.hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(20,22,26,.7);backdrop-filter:blur(8px);font-size:13px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0d1014;transition:opacity .6s}
+#load.gone,.hint.gone{opacity:0;pointer-events:none}
+.bar{width:220px;height:3px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;margin:14px auto 0}
+.bar i{display:block;height:100%;width:0;background:#c9a45c;transition:width .2s}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="brand">Rhizon Trinity</div>
+<div class="hint" id="hint">Prevucite da okrenete, dva prsta ili točkić za zum</div>
+<div id="load"><div style="text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:40px;color:#e4c88a">Rhizon Trinity</div><div class="bar"><i id="st"></i></div></div></div>
+<script src="model.js?v=1796749647"></script>
+</body>
+</html>
