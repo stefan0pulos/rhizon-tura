@@ -9,51 +9,110 @@
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#0d1014;color:#f4efe6;font:14px/1.4 Inter,system-ui,sans-serif}
-#stage{position:fixed;inset:0;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #stage.drag{cursor:grabbing}
-video{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.brand{position:fixed;left:18px;top:calc(14px + env(safe-area-inset-top));font-family:"Cormorant Garamond",serif;font-size:28px;color:#e4c88a;text-shadow:0 1px 12px rgba(0,0,0,.5)}
-.hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(20,22,26,.7);backdrop-filter:blur(8px);font-size:13px;transition:opacity .6s}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.brand{position:fixed;left:18px;top:calc(14px + env(safe-area-inset-top));font-family:"Cormorant Garamond",serif;font-size:28px;color:#e4c88a;text-shadow:0 1px 12px rgba(0,0,0,.5);pointer-events:none}
+.hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(20,22,26,.7);backdrop-filter:blur(8px);font-size:13px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#0d1014;transition:opacity .6s}
 #load.gone,.hint.gone{opacity:0;pointer-events:none}
-.bar{width:220px;height:3px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;margin-top:14px}
+.bar{width:220px;height:3px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;margin:14px auto 0}
 .bar i{display:block;height:100%;width:0;background:#c9a45c;transition:width .2s}
+.hd{position:fixed;right:16px;top:calc(18px + env(safe-area-inset-top));font-size:11px;letter-spacing:.08em;color:rgba(244,239,230,.55);pointer-events:none}
 </style>
 </head>
 <body>
-<div id="stage"><video id="v" muted playsinline preload="auto"></video></div>
+<div id="stage"><canvas id="c"></canvas></div>
 <div class="brand">Rhizon Trinity</div>
-<div class="hint" id="hint">Prevucite levo i desno da okrenete prikaz</div>
+<div class="hd" id="hd"></div>
+<div class="hint" id="hint">Prevucite levo i desno da okrenete, gore i dole da promenite visinu</div>
 <div id="load"><div style="text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:40px;color:#e4c88a">Rhizon Trinity</div><div class="bar"><i id="pb"></i></div></div></div>
 <script>
 {
-  const SRC = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3Hd46QfOJIwQxFVuXj7SHkvQNwm/c45a0b6e-ceb5-4fae-88f3-d4ec2c98ddf4.mp4';
-  const v = document.getElementById('v'), st = document.getElementById('stage');
-  // the whole video is downloaded first, so seeking frame by frame is instant
-  fetch(SRC).then(async r => {
-    const total = +r.headers.get('content-length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length;
-      if (total) document.getElementById('pb').style.width = (got / total * 100) + '%'; }
-    v.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
-  }).catch(() => { v.src = SRC; });
-  let dur = 0, pos = 0, target = 0, down = null, vel = 0, last = 0;
-  v.addEventListener('loadedmetadata', () => { dur = v.duration; v.currentTime = 0; document.getElementById('load').classList.add('gone'); });
-  const wrap = t => ((t % dur) + dur) % dur;
-  st.addEventListener('pointerdown', e => { down = e.clientX; last = e.clientX; vel = 0; st.classList.add('drag'); st.setPointerCapture(e.pointerId); document.getElementById('hint').classList.add('gone'); });
-  st.addEventListener('pointermove', e => { if (down === null || !dur) return; const dx = e.clientX - last; last = e.clientX; vel = dx; target -= dx / innerWidth * dur * 0.9; });
+  const BASE = { lo: 'https://d2ol7oe51mr4n9.cloudfront.net/user_3Hd46QfOJIwQxFVuXj7SHkvQNwm/66dff85a-ef60-4727-8684-dc8e464e6231.zip', hi: ['https://d2ol7oe51mr4n9.cloudfront.net/user_3Hd46QfOJIwQxFVuXj7SHkvQNwm/f4a2010e-7e07-4bb8-9680-b491a2a87c2b.zip', 'https://d2ol7oe51mr4n9.cloudfront.net/user_3Hd46QfOJIwQxFVuXj7SHkvQNwm/52339cd0-70e2-4f03-acdd-f9c236df9c55.zip', 'https://d2ol7oe51mr4n9.cloudfront.net/user_3Hd46QfOJIwQxFVuXj7SHkvQNwm/2907ddbc-07f7-45ea-9d99-46c5b17a2a5e.zip'] };
+  const LO = BASE.lo, HI = BASE.hi;          // url paketa: lo (sve visine, mala slika), hi po visini
+  const cv = document.getElementById('c'), cx = cv.getContext('2d'), st = document.getElementById('stage');
+  let N = 120, R = 3, lo = null, hi = [], loBlob = null;
+  const bmpLo = new Map(), bmpHi = new Map(), pend = new Set();
+
+  async function grab(url, onp) {
+    const r = await fetch(url); const total = +r.headers.get('content-length') || 0;
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (onp && total) onp(got / total); }
+    const buf = await new Blob(parts).arrayBuffer();
+    const dv = new DataView(buf); const hl = dv.getUint32(4, true);
+    const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl)));
+    return { meta, buf, off: 8 + hl };
+  }
+  function bitmap(pk, i, cache, key) {
+    if (cache.has(key) || pend.has(key + (cache === bmpHi ? 'h' : 'l'))) return;
+    const tag = key + (cache === bmpHi ? 'h' : 'l'); pend.add(tag);
+    const [o, l] = pk.meta.frames[i];
+    createImageBitmap(new Blob([new Uint8Array(pk.buf, pk.off + o, l)], { type: 'image/webp' }))
+      .then(b => { cache.set(key, b); pend.delete(tag); dirty = true;
+        const cap = cache === bmpHi ? 48 : 200;
+        while (cache.size > cap) { const k0 = cache.keys().next().value; cache.get(k0).close && cache.get(k0).close(); cache.delete(k0); } });
+  }
+  const key = (r, f) => r * N + f;
+  function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; dirty = true; }
+  addEventListener('resize', size); size();
+
+  // stanje: f = ugao (u kadrovima), e = visina (0..R-1)
+  let f = 0, tf = 0, e = 1, te = 1, down = null, last = null, vel = 0, dirty = true, auto = true;
+  function draw(img, a) {
+    if (!img) return false;
+    const s = Math.max(cv.width / img.width, cv.height / img.height), w = img.width * s, h = img.height * s;
+    cx.globalAlpha = a; cx.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h); cx.globalAlpha = 1; return true;
+  }
+  function frame(r, fi) {
+    const k = key(r, fi), h = bmpHi.get(k), l = bmpLo.get(k);
+    if (h) { bmpHi.delete(k); bmpHi.set(k, h); } if (l) { bmpLo.delete(k); bmpLo.set(k, l); }
+    if (!h && hi[r]) bitmap(hi[r], fi, bmpHi, k);
+    if (!l && lo) bitmap(lo, r * N + fi, bmpLo, k);
+    return h || l;
+  }
+  function render() {
+    const fi = ((Math.round(f) % N) + N) % N;
+    const r0 = Math.floor(e), r1 = Math.min(R - 1, r0 + 1), t = e - r0;
+    const a = frame(r0, fi), b = t > 0.02 ? frame(r1, fi) : null;
+    if (a) { draw(a, 1); if (b) draw(b, t); }
+    // unapred pripremi susedne kadrove
+    for (let d = -6; d <= 6; d++) { const g = ((fi + d) % N + N) % N; frame(Math.round(e), g); }
+  }
+  st.addEventListener('pointerdown', ev => { down = 1; last = [ev.clientX, ev.clientY]; vel = 0; auto = false; st.classList.add('drag'); st.setPointerCapture(ev.pointerId); document.getElementById('hint').classList.add('gone'); });
+  st.addEventListener('pointermove', ev => {
+    if (!down) return; const dx = ev.clientX - last[0], dy = ev.clientY - last[1]; last = [ev.clientX, ev.clientY];
+    vel = dx; tf -= dx / innerWidth * N * 0.75;
+    te = Math.max(0, Math.min(R - 1, te + dy / innerHeight * (R - 1) * 1.6));
+  });
   const up = () => { down = null; st.classList.remove('drag'); };
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
-  addEventListener('keydown', e => { if (!dur) return; if (e.key === 'ArrowLeft') target += dur / 36; if (e.key === 'ArrowRight') target -= dur / 36; });
-  let seeking = false; v.addEventListener('seeked', () => seeking = false);
+  st.addEventListener('wheel', ev => { ev.preventDefault(); auto = false; te = Math.max(0, Math.min(R - 1, te + ev.deltaY * 0.002)); }, { passive: false });
+  addEventListener('keydown', ev => {
+    auto = false;
+    if (ev.key === 'ArrowLeft') tf += 2; if (ev.key === 'ArrowRight') tf -= 2;
+    if (ev.key === 'ArrowUp') te = Math.min(R - 1, te + 0.5); if (ev.key === 'ArrowDown') te = Math.max(0, te - 0.5);
+  });
   (function tick() {
-    if (dur) {
-      if (down === null && Math.abs(vel) > 0.2) { target -= vel / innerWidth * dur * 0.9; vel *= 0.92; }
-      pos += (target - pos) * 0.25;
-      const t = wrap(pos);
-      if (!seeking && Math.abs(v.currentTime - t) > 0.001) { seeking = true; v.currentTime = Math.min(t, dur - 0.001); }
+    if (lo) {
+      if (auto) tf += 0.06;
+      if (!down && Math.abs(vel) > 0.2) { tf -= vel / innerWidth * N * 0.75; vel *= 0.93; }
+      const pf = f, pe = e;
+      f += (tf - f) * 0.22; e += (te - e) * 0.15;
+      if (dirty || Math.round(pf) !== Math.round(f) || Math.abs(pe - e) > 0.002) { dirty = false; render(); }
     }
     requestAnimationFrame(tick);
   })();
+
+  const pb = document.getElementById('pb');
+  grab(LO, p => pb.style.width = (p * 100) + '%').then(pk => {
+    lo = pk; N = pk.meta.n; R = pk.meta.rings.length;
+    for (let i = 0; i < N; i += 1) bitmap(lo, N + i, bmpLo, key(1, i));
+    setTimeout(() => document.getElementById('load').classList.add('gone'), 300);
+    // ostre verzije: prvo srednja visina, pa ostale
+    const order = [1, 0, 2].filter(r => r < R), hd = document.getElementById('hd');
+    (async () => { for (const r of order) { try { hi[r] = await grab(HI[r]); dirty = true; hd.textContent = 'HD ' + hi.filter(Boolean).length + '/' + R; } catch (err) {} } hd.textContent = ''; })();
+  });
 }
 </script>
 </body>
