@@ -1,0 +1,474 @@
+{
+ "A1": {
+  "povrsina": 49.12,
+  "sprat": 0,
+  "more": {
+   "1": 1,
+   "2": 1
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    3.02
+   ],
+   [
+    "Kupatilo",
+    5.0
+   ],
+   [
+    "Hodnik",
+    5.18
+   ],
+   [
+    "Spavaća soba",
+    12.42
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    19.79
+   ],
+   [
+    "Kuhinja",
+    3.71
+   ]
+  ]
+ },
+ "A2": {
+  "povrsina": 54.27,
+  "sprat": 0,
+  "more": {
+   "1": 1,
+   "2": 0
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    4.0
+   ],
+   [
+    "Kupatilo",
+    4.99
+   ],
+   [
+    "Hodnik",
+    4.37
+   ],
+   [
+    "Spavaća soba",
+    11.13
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    19.12
+   ],
+   [
+    "Kuhinja",
+    4.65
+   ],
+   [
+    "Terasa",
+    3.6
+   ],
+   [
+    "Terasa",
+    2.41
+   ]
+  ]
+ },
+ "A3": {
+  "povrsina": 54.27,
+  "sprat": 0,
+  "more": {
+   "1": 0,
+   "2": 0
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    4.0
+   ],
+   [
+    "Kupatilo",
+    4.99
+   ],
+   [
+    "Hodnik",
+    4.37
+   ],
+   [
+    "Spavaća soba",
+    11.13
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    19.12
+   ],
+   [
+    "Kuhinja",
+    4.65
+   ],
+   [
+    "Terasa",
+    3.6
+   ],
+   [
+    "Terasa",
+    2.41
+   ]
+  ]
+ },
+ "A4": {
+  "povrsina": 49.33,
+  "sprat": 0,
+  "more": {
+   "1": 0,
+   "2": 1
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    3.02
+   ],
+   [
+    "Kupatilo",
+    5.21
+   ],
+   [
+    "Hodnik",
+    5.18
+   ],
+   [
+    "Spavaća soba",
+    12.42
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    19.79
+   ],
+   [
+    "Kuhinja",
+    3.71
+   ]
+  ]
+ },
+ "A5": {
+  "povrsina": 59.22,
+  "sprat": 1,
+  "more": {
+   "1": 1,
+   "2": 1
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    8.92
+   ],
+   [
+    "Kupatilo",
+    5.91
+   ],
+   [
+    "Terasa",
+    3.6
+   ],
+   [
+    "Spavaća soba",
+    15.9
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    18.61
+   ],
+   [
+    "Kuhinja",
+    3.71
+   ],
+   [
+    "Terasa",
+    2.57
+   ]
+  ]
+ },
+ "A6": {
+  "povrsina": 54.27,
+  "sprat": 1,
+  "more": {
+   "1": 1,
+   "2": 0
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    4.0
+   ],
+   [
+    "Kupatilo",
+    4.99
+   ],
+   [
+    "Hodnik",
+    4.37
+   ],
+   [
+    "Spavaća soba",
+    11.13
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    19.12
+   ],
+   [
+    "Kuhinja",
+    4.65
+   ],
+   [
+    "Terasa",
+    3.6
+   ],
+   [
+    "Terasa",
+    2.41
+   ]
+  ]
+ },
+ "A7": {
+  "povrsina": 54.27,
+  "sprat": 1,
+  "more": {
+   "1": 0,
+   "2": 1
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    4.0
+   ],
+   [
+    "Kupatilo",
+    4.99
+   ],
+   [
+    "Hodnik",
+    4.37
+   ],
+   [
+    "Spavaća soba",
+    11.13
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    19.12
+   ],
+   [
+    "Kuhinja",
+    4.65
+   ],
+   [
+    "Terasa",
+    3.6
+   ],
+   [
+    "Terasa",
+    2.41
+   ]
+  ]
+ },
+ "A8": {
+  "povrsina": 59.22,
+  "sprat": 1,
+  "more": {
+   "1": 1,
+   "2": 1
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    8.92
+   ],
+   [
+    "Kupatilo",
+    5.91
+   ],
+   [
+    "Terasa",
+    3.6
+   ],
+   [
+    "Spavaća soba",
+    15.9
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    18.61
+   ],
+   [
+    "Kuhinja",
+    3.71
+   ],
+   [
+    "Terasa",
+    2.57
+   ]
+  ]
+ },
+ "A9": {
+  "povrsina": 57.67,
+  "sprat": 2,
+  "more": {
+   "1": 1,
+   "2": 1
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    8.92
+   ],
+   [
+    "Kupatilo",
+    4.79
+   ],
+   [
+    "Terasa",
+    3.6
+   ],
+   [
+    "Spavaća soba",
+    15.9
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    16.04
+   ],
+   [
+    "Kuhinja",
+    4.03
+   ],
+   [
+    "Terasa",
+    4.39
+   ]
+  ]
+ },
+ "A10": {
+  "povrsina": 52.99,
+  "sprat": 2,
+  "more": {
+   "1": 1,
+   "2": 0
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    2.7
+   ],
+   [
+    "Kupatilo",
+    5.32
+   ],
+   [
+    "Hodnik",
+    4.37
+   ],
+   [
+    "Spavaća soba",
+    11.13
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    18.17
+   ],
+   [
+    "Kuhinja",
+    4.65
+   ],
+   [
+    "Terasa",
+    3.6
+   ],
+   [
+    "Terasa",
+    3.05
+   ]
+  ]
+ },
+ "A11": {
+  "povrsina": 52.51,
+  "sprat": 2,
+  "more": {
+   "1": 1,
+   "2": 1
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    2.7
+   ],
+   [
+    "Kupatilo",
+    5.32
+   ],
+   [
+    "Hodnik",
+    4.37
+   ],
+   [
+    "Spavaća soba",
+    11.13
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    18.19
+   ],
+   [
+    "Kuhinja",
+    4.79
+   ],
+   [
+    "Terasa",
+    3.6
+   ],
+   [
+    "Terasa",
+    2.41
+   ]
+  ]
+ },
+ "A12": {
+  "povrsina": 58.04,
+  "sprat": 2,
+  "more": {
+   "1": 1,
+   "2": 1
+  },
+  "sobe": [
+   [
+    "Ulazni hol",
+    8.92
+   ],
+   [
+    "Kupatilo",
+    4.79
+   ],
+   [
+    "Terasa",
+    3.6
+   ],
+   [
+    "Spavaća soba",
+    15.84
+   ],
+   [
+    "Dnevna soba sa trpezarijom",
+    18.61
+   ],
+   [
+    "Kuhinja",
+    3.71
+   ],
+   [
+    "Terasa",
+    2.57
+   ]
+  ]
+ }
+}
